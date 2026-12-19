@@ -24,7 +24,7 @@ class MAIN:
         self.spawnCooldown = SPAWN_COOLDOWN
 
         # Init the font
-        self.font = pg.font.Font("zombie/assets/fonts/SUPERSTAR.ttf", 64)
+        self.font = pg.font.Font("game-files/assets/fonts/SUPERSTAR.ttf", 64)
 
         # Init main loop
         self.running = True
