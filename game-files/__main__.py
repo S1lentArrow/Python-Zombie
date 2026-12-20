@@ -12,6 +12,7 @@ import random as rnd
 from player import PLAYER
 from enemies import HOSTILE
 from enemies import ELITE
+from interface import GUI
 from constant import *
 
 class MAIN:
@@ -23,8 +24,8 @@ class MAIN:
         self.lastSpawn = 0
         self.spawnCooldown = SPAWN_COOLDOWN
 
-        # Init the font
-        self.font = pg.font.Font("game-files/assets/fonts/SUPERSTAR.ttf", 64)
+        # Init of GUIs
+        self.gui = GUI()
 
         # Init main loop
         self.running = True
@@ -122,7 +123,7 @@ class MAIN:
                 self.running = False
             
             # Display health
-            healthDisplay = self.font.render(f"Player Health: {self.player.health}", True, (255, 220, 90))
+            healthDisplay = self.gui.font.render(f"Player Health: {self.player.health}", True, (255, 220, 90))
 
             # Update Window
             self.clear_screen()
