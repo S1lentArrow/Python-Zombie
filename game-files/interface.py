@@ -3,8 +3,11 @@
 """
 
 import pygame as pg
+from constant import *
 
 class GUI:
     def __init__(self):
         # init fonts
         self.font = pg.font.Font("game-files/assets/fonts/SUPERSTAR.ttf", 64)
+
+        # barre de vie

@@ -13,6 +13,7 @@ from player import PLAYER
 from enemies import HOSTILE
 from enemies import ELITE
 from interface import GUI
+from particules import BULLET
 from constant import *
 
 class MAIN:
@@ -23,6 +24,11 @@ class MAIN:
         # Init enemies timer
         self.lastSpawn = 0
         self.spawnCooldown = SPAWN_COOLDOWN
+
+        # Init shooting variables
+        self.bullets = []
+        self.last_shot = 0
+        self.shoot_delay = 250   #(ms)
 
         # Init of GUIs
         self.gui = GUI()
@@ -78,6 +84,17 @@ class MAIN:
                     a.update_rect()
                     b.update_rect()
 
+    def shoot(self):
+        now = pg.time.get_ticks()
+        if now - self.last_shot < self.shoot_delay:
+            return
+
+        direction = pg.math.Vector2(pg.mouse.get_pos()) - pg.math.Vector2(self.player.sprite.center)
+        if direction.length_squared() == 0:
+            return  # on évite normalize() sur un vecteur nul
+
+        self.last_shot = now
+        self.bullets.append(BULLET(*self.player.sprite.center, direction))
 
     def clear_screen(self):
         self.window.fill(BACKGROUND_RGB) 
@@ -98,6 +115,10 @@ class MAIN:
                 keyPressed[pg.K_d] - keyPressed[pg.K_q],
                 keyPressed[pg.K_s] - keyPressed[pg.K_z],
             )
+
+            # Player shooting
+            if pg.mouse.get_pressed()[0]:
+                self.shoot()
 
             # Check is vector is 0 and than normilize it
             if direction.length_squared() > 0:
@@ -125,11 +146,34 @@ class MAIN:
             # Display health
             healthDisplay = self.gui.font.render(f"Player Health: {self.player.health}", True, (255, 220, 90))
 
-            # Update Window
+            # Bullet management
+            screen_rect = self.window.get_rect()
+            for bullet in self.bullets[:]:
+                bullet.move()
+
+                # Hors de l'écran : on supprime
+                if not screen_rect.colliderect(bullet.sprite):
+                    self.bullets.remove(bullet)
+                    continue
+
+                # Touche un ennemi : on supprime les deux
+                for enemy in self.enemies[:]:
+                    if bullet.sprite.colliderect(enemy.sprite):
+                        enemy.health -= 10
+                        if enemy.health <= 0:
+                            self.enemies.remove(enemy)
+                        self.bullets.remove(bullet)
+                        break
+
+            # Clear Window
             self.clear_screen()
+
+            # Drawing everything
             pg.draw.rect(self.window, PLAYER_RGB, self.player.sprite)
             for enemy in self.enemies:
                 pg.draw.rect(self.window, ENEMY_RGB, enemy.sprite)
+            for bullet in self.bullets:
+                pg.draw.rect(self.window, (255, 255, 0), bullet.sprite)
             
             # Display health
             self.window.blit(healthDisplay, healthDisplay.get_rect(center=(240, 50)))
