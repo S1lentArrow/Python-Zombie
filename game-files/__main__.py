@@ -74,7 +74,7 @@ class MAIN:
                 if a.sprite.colliderect(b.sprite):
                     push = pg.math.Vector2(a.x - b.x, a.y - b.y)
                     if push.length() == 0:
-                        # SAme place : random direction
+                        # Same place : random direction
                         push = pg.math.Vector2(rnd.uniform(-1, 1), rnd.uniform(-1, 1))
                         if push.length() == 0:
                             continue
@@ -165,12 +165,12 @@ class MAIN:
             for bullet in self.bullets[:]:
                 bullet.move()
 
-                # Hors de l'écran : on supprime
+                # Deleted if off screen
                 if not screen_rect.colliderect(bullet.sprite):
                     self.bullets.remove(bullet)
                     continue
 
-                # Touche un ennemi : on supprime les deux
+                # When colliding with an enemy
                 for enemy in self.enemies[:]:
                     if bullet.sprite.colliderect(enemy.sprite):
                         enemy.health -= 10
