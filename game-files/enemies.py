@@ -4,6 +4,11 @@
 
 import pygame as pg
 from constant import *
+from enum import Enum
+
+class TYPE(Enum):
+    Classic = 1
+    Elite = 2
 
 class HOSTILE:
     def __init__(self, size=20, x=0, y=0):
@@ -15,6 +20,7 @@ class HOSTILE:
         self.lastHit = 0
         self.dmg = 10
         self.invisible_ms = INVISIBLE_MS
+        self.type = TYPE.Classic
 
         # Mob Img
         self.update_rect()
@@ -47,3 +53,4 @@ class ELITE(HOSTILE):
         super().__init__(size, x, y)
         self.health = 50
         self.dmg = 16
+        self.type = TYPE.Elite

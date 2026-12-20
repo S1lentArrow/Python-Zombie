@@ -8,6 +8,8 @@ from constant import *
 class GUI:
     def __init__(self):
         # init fonts
-        self.font = pg.font.Font("game-files/assets/fonts/SUPERSTAR.ttf", 64)
+        self.font = pg.font.Font("game-files/assets/fonts/SUPERSTAR.ttf", 55)
 
-        # barre de vie
+        # health bar
+
+        # XP bar

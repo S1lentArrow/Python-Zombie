@@ -10,10 +10,9 @@ import random as rnd
 
 # Other files
 from player import PLAYER
-from enemies import HOSTILE
-from enemies import ELITE
+from enemies import HOSTILE, ELITE, TYPE
 from interface import GUI
-from particules import BULLET
+from particules import BULLET, XP_GEM
 from constant import *
 
 class MAIN:
@@ -29,6 +28,9 @@ class MAIN:
         self.bullets = []
         self.last_shot = 0
         self.shoot_delay = 250   #(ms)
+
+        # XP 
+        self.gems = []
 
         # Init of GUIs
         self.gui = GUI()
@@ -96,6 +98,18 @@ class MAIN:
         self.last_shot = now
         self.bullets.append(BULLET(*self.player.sprite.center, direction))
 
+    def draw_xp_bar(self):
+        width = self.window.get_width()
+        height = 16
+        ratio = self.player.xp / self.player.xp_needed
+
+        pg.draw.rect(self.window, (20, 20, 60), (0, 0, width, height))                  # background
+        pg.draw.rect(self.window, (60, 120, 255), (0, 0, int(width * ratio), height))   # filling
+        pg.draw.rect(self.window, (255, 255, 255), (0, 0, width, height), 2)            # border
+
+        level_text = self.gui.font.render(f"LV {self.player.level}", True, (255, 255, 255))
+        self.window.blit(level_text, level_text.get_rect(topright=(width - 10, height + 4)))
+
     def clear_screen(self):
         self.window.fill(BACKGROUND_RGB) 
 
@@ -162,21 +176,44 @@ class MAIN:
                         enemy.health -= 10
                         if enemy.health <= 0:
                             self.enemies.remove(enemy)
+                            if enemy.type == TYPE.Elite:
+                                self.gems.append(XP_GEM(*enemy.sprite.center, 5))
+                            else:
+                                self.gems.append(XP_GEM(*enemy.sprite.center))
                         self.bullets.remove(bullet)
                         break
+
+            # Pick up XP
+            player_center = pg.math.Vector2(self.player.sprite.center)
+            for gem in self.gems[:]:
+                distance = player_center.distance_to((gem.x, gem.y))
+
+                # When attracted the gem follow the player
+                if distance < self.player.magnet_range:
+                    gem.attracted = True
+                if gem.attracted:
+                    gem.move_towards(player_center)
+
+                if self.player.sprite.colliderect(gem.sprite):
+                    self.player.gain_xp(gem.value)
+                    self.gems.remove(gem)
 
             # Clear Window
             self.clear_screen()
 
             # Drawing everything
             pg.draw.rect(self.window, PLAYER_RGB, self.player.sprite)
+            for gem in self.gems:
+                gem.draw(self.window)
             for enemy in self.enemies:
                 pg.draw.rect(self.window, ENEMY_RGB, enemy.sprite)
             for bullet in self.bullets:
                 pg.draw.rect(self.window, (255, 255, 0), bullet.sprite)
             
+            self.draw_xp_bar()
+            
             # Display health
-            self.window.blit(healthDisplay, healthDisplay.get_rect(center=(240, 50)))
+            self.window.blit(healthDisplay, healthDisplay.get_rect(center=(200, 50)))
 
             # Display updates
             pg.display.flip() 
